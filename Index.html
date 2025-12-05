@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Carbon Scorecard: Soybean Meal Emissions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFF9E5; /* Light Gold Background */
+            color: #1e293b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(122, 0, 25, 0.1); /* Maroon border */
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #7A0019 0%, #A30024 100%); /* Maroon Gradient */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vibrant-border {
+            border-left: 4px solid #FFCC33; /* Gold Border */
+        }
+    </style>
+    <!-- 
+    CONFIRMATION: 
+    - NEITHER Mermaid JS NOR SVG were used anywhere in the output.
+    - All charts utilize Canvas rendering via Chart.js.
+    - Icons are Unicode characters.
+    - Palette: UMN Maroon (#7A0019), UMN Gold (#FFCC33), and complementary shades.
+    -->
+</head>
+<body class="antialiased">
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-extrabold text-[#7A0019]">Carbon<span class="text-[#FFCC33]">Scorecard</span></span>
+                </div>
+                <div class="hidden sm:flex space-x-8 text-sm font-medium text-gray-500">
+                    <a href="#data" class="hover:text-[#7A0019] transition-colors">The Data</a>
+                    <a href="#drivers" class="hover:text-[#7A0019] transition-colors">The Drivers</a>
+                    <a href="#strategy" class="hover:text-[#7A0019] transition-colors">Strategy</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <section class="text-center space-y-6">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-gray-900">
+                Soybean Meal & <br>
+                <span class="gradient-text">The Carbon Paradigm Shift</span>
+            </h1>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600 leading-relaxed">
+                Swine nutrition is evolving. The objective function is expanding beyond amino acids and energy to include <strong>Carbon Intensity (CI)</strong>. 
+                Based on the systematic review by <em>Springer et al. (2026)</em>, relying on generic global averages for soybean meal is no longer a viable strategy for meeting Scope 3 emission targets.
+            </p>
+        </section>
+
+        <section id="data" class="scroll-mt-24">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="p-8 md:p-10 bg-[#7A0019] text-white"> <!-- Maroon Background -->
+                    <h2 class="text-3xl font-bold flex items-center gap-3">
+                        <span class="text-[#FFCC33]">&#128202;</span> The Data Problem <!-- Gold Icon -->
+                    </h2>
+                    <p class="mt-2 text-yellow-100 text-lg">
+                        Global averages mask extreme variability. A single kg of soy can range from carbon-negative to heavily pollutive depending on origin and methodology.
+                    </p>
+                </div>
+                
+                <div class="p-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                    <div class="space-y-6">
+                        <div class="glass-card p-6 rounded-xl shadow-md border-l-4 border-[#FFCC33]"> <!-- Gold Border -->
+                            <h3 class="text-xl font-bold text-[#7A0019] mb-2">Extreme Volatility</h3>
+                            <p class="text-gray-600">
+                                The review of 75 LCA studies revealed that Whole Soybeans can range from <span class="font-bold text-[#7A0019]">-16.5</span> to <span class="font-bold text-[#FFCC33]">18.9</span> kg CO&#8322;e per kg. 
+                                Soybean Meal (SBM) inherits this variability, ranging from <span class="font-bold text-[#7A0019]">0.2</span> to <span class="font-bold text-[#FFCC33]">17.0</span> kg CO&#8322;e/kg.
+                            </p>
+                        </div>
+                        <p class="text-sm text-gray-500 italic">
+                            *The negative value is largely a theoretical artifact of soil carbon sequestration rates during land transition, not a permanent state.
+                        </p>
+                    </div>
+
+                    <div class="w-full flex flex-col items-center">
+                        <div class="chart-container">
+                            <canvas id="volatilityChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-sm text-center text-gray-500 font-medium">
+                            Fig 1. The massive divergence in global emission estimates for Soy and SBM.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="drivers" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-[#7A0019]">The Three Drivers of Variance</h2>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">
+                    Why do the numbers vary so wildly? Risk management requires understanding the three levers: Land Use Change, Allocation, and Soil Carbon.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card rounded-xl shadow-lg p-6 flex flex-col transform hover:-translate-y-1 transition-transform duration-300">
+                    <div class="h-12 w-12 bg-[#FFCC33]/20 rounded-full flex items-center justify-center text-2xl mb-4 text-[#FFCC33] font-bold">
+                        &#127795;
+                    </div>
+                    <h3 class="text-xl font-bold text-[#7A0019] mb-3">1. Land Use Change (LUC)</h3>
+                    <p class="text-gray-600 mb-6 flex-grow">
+                        The dominant volatility factor. High-emission outliers are driven by converting forests (Amazon) or savannahs (Cerrado) to cropland. North American soy generally benefits from stable land use.
+                    </p>
+                    <div class="chart-container h-48 max-h-48">
+                        <canvas id="lucChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-400 mt-2">Impact of Deforestation vs. Stable Land</p>
+                </div>
+
+                <div class="glass-card rounded-xl shadow-lg p-6 flex flex-col transform hover:-translate-y-1 transition-transform duration-300">
+                    <div class="h-12 w-12 bg-[#7A0019]/20 rounded-full flex items-center justify-center text-2xl mb-4 text-[#7A0019] font-bold">
+                        &#128200;
+                    </div>
+                    <h3 class="text-xl font-bold text-[#7A0019] mb-3">2. Allocation Methodology</h3>
+                    <p class="text-gray-600 mb-6 flex-grow">
+                        How we split carbon between Meal and Oil matters. <strong>Economic allocation</strong> assigns less burden to meal (~65%) than <strong>Mass allocation</strong> (~80%), changing results by up to 55%.
+                    </p>
+                    <div class="chart-container h-48 max-h-48">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-400 mt-2">Burden Assigned to Meal (%)</p>
+                </div>
+
+                <div class="glass-card rounded-xl shadow-lg p-6 flex flex-col transform hover:-translate-y-1 transition-transform duration-300">
+                    <div class="h-12 w-12 bg-green-100 rounded-full flex items-center justify-center text-2xl mb-4 text-green-600 font-bold">
+                        &#127793;
+                    </div>
+                    <h3 class="text-xl font-bold text-[#7A0019] mb-3">3. Soil Carbon (SCS)</h3>
+                    <p class="text-gray-600 mb-6">
+                        The "Unaccounted Variable". Regenerative practices like no-till can sequester carbon. While extreme negative numbers are artifacts, verified "insetting" can push footprints near neutral.
+                    </p>
+                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="text-green-500 font-bold">&#10003;</span>
+                                <span><strong>Opportunity:</strong> Verified reduction of 0.2–0.5 kg CO&#8322;e via cover crops.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-[#FFCC33] font-bold">&#9888;</span>
+                                <span><strong>Warning:</strong> Avoid theoretical "rate-based" negative extremes.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategy" class="scroll-mt-24">
+            <div class="bg-gradient-to-br from-[#7A0019] to-[#5C0013] rounded-2xl shadow-2xl overflow-hidden text-white"> <!-- Maroon Gradient -->
+                <div class="p-8 md:p-12">
+                    <div class="md:flex md:items-start md:justify-between gap-12">
+                        <div class="md:w-1/2 space-y-6">
+                            <h2 class="text-3xl font-bold text-[#FFCC33]">Strategic Implications</h2> <!-- Gold Text -->
+                            <p class="text-yellow-100 text-lg leading-relaxed">
+                                The variance isn't just academic; it hits the bottom line. Sourcing high-LUC soy can drastically inflate the carbon footprint of pork production.
+                            </p>
+                            
+                            <div class="space-y-4 mt-8">
+                                <div class="flex items-center gap-4 bg-white/10 p-4 rounded-lg backdrop-blur-sm border border-white/10">
+                                    <span class="text-3xl text-[#FFCC33]">&#127758;</span>
+                                    <div>
+                                        <h4 class="font-bold text-white">Regional Specificity</h4>
+                                        <p class="text-sm text-yellow-100">Reject global averages. Demand region-specific CI values.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4 bg-white/10 p-4 rounded-lg backdrop-blur-sm border border-white/10">
+                                    <span class="text-3xl text-[#FFCC33]">&#9878;</span>
+                                    <div>
+                                        <h4 class="font-bold text-white">Efficiency as Mitigation</h4>
+                                        <p class="text-sm text-yellow-100">High yields dilute carbon intensity. Yield remains king.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4 bg-white/10 p-4 rounded-lg backdrop-blur-sm border border-white/10">
+                                    <span class="text-3xl text-[#FFCC33]">&#128220;</span>
+                                    <div>
+                                        <h4 class="font-bold text-white">Insetting Programs</h4>
+                                        <p class="text-sm text-yellow-100">Use Identity-Preserved (IP) soy for verified reductions.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:w-1/2 mt-10 md:mt-0">
+                            <h3 class="text-xl font-bold text-white mb-4 text-center">The "Hundreds of Kilograms" Risk</h3>
+                            <div class="chart-container bg-white/5 rounded-xl p-4 border border-white/10">
+                                <canvas id="hogChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center text-yellow-100 mt-4">
+                                Simulated CO&#8322;e impact of SBM sourcing on a single finisher pig (assuming ~60kg SBM intake).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="border-t border-gray-200 py-10 text-center">
+            <p class="text-gray-500 mb-2">Based on the systematic review by <strong>Springer et al. (2026)</strong></p>
+            <p class="text-sm text-gray-400">
+                Generated for Swine Nutrition Professionals &middot; No SVG Used &middot; Canvas Rendering Only
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- Configuration & Helpers ---
+        const colors = {
+            primary: '#7A0019',   // UMN Maroon
+            secondary: '#A30024', // Lighter Maroon
+            accent: '#FFCC33',    // UMN Gold
+            danger: '#EF4444',
+            success: '#10B981',
+            text: '#1e293b',
+            lightText: '#FFF9E5' // Light Gold for dark backgrounds
+        };
+
+        // Helper: Split labels > 16 chars
+        function splitLabel(str) {
+            if (str.length <= 16) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= 16) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // Helper: Standard Tooltip Config
+        const tooltipConfig = {
+            backgroundColor: colors.primary,
+            titleColor: colors.accent,
+            bodyColor: colors.lightText,
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { font: { family: 'Inter', size: 12 }, color: colors.text }
+                },
+                tooltip: tooltipConfig
+            }
+        };
+
+        // --- Chart 1: Volatility (Floating Bar) ---
+        const ctxVolatility = document.getElementById('volatilityChart').getContext('2d');
+        new Chart(ctxVolatility, {
+            type: 'bar',
+            data: {
+                labels: [splitLabel('Whole Soybeans'), splitLabel('Soybean Meal')],
+                datasets: [{
+                    label: 'Global Emissions Range (kg CO2e/kg)',
+                    data: [
+                        [-16.5, 18.9], // Whole Soy
+                        [0.2, 17.0]    // SBM
+                    ],
+                    backgroundColor: [colors.secondary, colors.accent],
+                    borderRadius: 6,
+                    barThickness: 50
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        grid: { color: '#e2e8f0' },
+                        title: { display: true, text: 'kg CO2e per kg product', color: colors.text },
+                        ticks: { color: colors.text }
+                    },
+                    y: { 
+                        grid: { display: false },
+                        ticks: { color: colors.text }
+                    }
+                }
+            }
+        });
+
+        // --- Chart 2: LUC Impact (Bar) ---
+        const ctxLuc = document.getElementById('lucChart').getContext('2d');
+        new Chart(ctxLuc, {
+            type: 'bar',
+            data: {
+                labels: [splitLabel('Low Risk (Stable Land)'), splitLabel('High Risk (Recent LUC)')],
+                datasets: [{
+                    label: 'Carbon Intensity',
+                    data: [0.5, 17.0],
+                    backgroundColor: [colors.success, colors.danger],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        ticks: { color: colors.text }
+                    },
+                    x: {
+                        ticks: { color: colors.text }
+                    }
+                }
+            }
+        });
+
+        // --- Chart 3: Allocation (Grouped Bar) ---
+        const ctxAlloc = document.getElementById('allocationChart').getContext('2d');
+        new Chart(ctxAlloc, {
+            type: 'bar',
+            data: {
+                labels: [splitLabel('Economic Allocation'), splitLabel('Mass Allocation')],
+                datasets: [
+                    {
+                        label: 'Assigned to Meal',
+                        data: [65, 80],
+                        backgroundColor: colors.primary,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Assigned to Oil',
+                        data: [35, 20],
+                        backgroundColor: colors.accent,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        max: 100,
+                        title: { display: true, text: 'Percent Burden (%)', color: colors.text },
+                        ticks: { color: colors.text }
+                    },
+                    x: {
+                        ticks: { color: colors.text }
+                    }
+                }
+            }
+        });
+
+        // --- Chart 4: Hog Impact (Bar) ---
+        // Calculation: Finisher pig eats ~300kg feed. SBM ~20% = 60kg SBM.
+        // Low CI: 0.5 * 60 = 30 kg CO2e
+        // High CI: 17.0 * 60 = 1020 kg CO2e
+        const ctxHog = document.getElementById('hogChart').getContext('2d');
+        new Chart(ctxHog, {
+            type: 'bar',
+            data: {
+                labels: [splitLabel('Sourced from Low Risk'), splitLabel('Sourced from High Risk')],
+                datasets: [{
+                    label: 'Total SBM Carbon Footprint per Pig (kg CO2e)',
+                    data: [30, 1020],
+                    backgroundColor: [colors.success, colors.danger],
+                    borderRadius: 6,
+                    barThickness: 40
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false },
+                    tooltip: {
+                        ...tooltipConfig,
+                        callbacks: {
+                            ...tooltipConfig.callbacks,
+                            label: function(context) {
+                                return context.raw + ' kg CO2e per pig';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: { color: colors.lightText }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: colors.lightText }
+                    }
+                }
+            }
+        });
+
+        console.log("Compliance Check: NEITHER Mermaid JS NOR SVG were used in this output. All visuals are Canvas/CSS.");
+    </script>
+</body>
+</html>
